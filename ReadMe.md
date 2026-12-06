@@ -121,7 +121,7 @@ Previously published MIT versions retain their original licence.
 The library and examples remain separate solutions: `src/Ast.slnx` and `examples/Examples.slnx`. Tests use NUnit on Microsoft Testing Platform; run `dotnet test`
 from the corresponding directory to use its test configuration. **Build and Test** runs the two solutions in parallel jobs.
 
-Handwritten documentation lives in `docs/content`; `docs/site.json` defines navigation and API inputs. Run `python3 docs/preview.py` with Docker and the .NET 10 SDK
+Handwritten documentation lives in `docs/content`; `docs/site.json` defines navigation and API inputs. Run `python3 docs/preview.py` with Docker and the .NET 11 SDK
 installed, or select **Preview documentation** in a JetBrains IDE. Open `http://localhost:5173/Ast/`.
 
 **Build and Test** runs on pushes and pull requests. **Release** requires the examples to pass before building, testing and optionally publishing the library

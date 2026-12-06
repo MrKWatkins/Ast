@@ -46,7 +46,7 @@
   "api": {
     "generator": "sesharp",
     "assemblies": [
-      "src/MrKWatkins.Ast/bin/Release/net10.0/MrKWatkins.Ast.dll"
+      "src/MrKWatkins.Ast/bin/Release/net11.0/MrKWatkins.Ast.dll"
     ]
   }
 }
