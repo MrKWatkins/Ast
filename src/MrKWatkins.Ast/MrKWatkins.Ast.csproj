@@ -1,6 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <LangVersion>14.0</LangVersion>
         <IsPackable>true</IsPackable>
         <Description>Library to build an abstract syntax tree for use in compilers.</Description>
     </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="System.Collections.Immutable" />
+        <PackageReference Include="System.Memory" />
+    </ItemGroup>
 </Project>

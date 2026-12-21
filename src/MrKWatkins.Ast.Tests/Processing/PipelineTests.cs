@@ -13,6 +13,40 @@ public sealed class PipelineTests : TreeTestFixture
             .HaveParamName("stages");
 
     [Test]
+    public void Run_ShouldContinue([Values] bool parallel, [Values] bool shouldContinue)
+    {
+        var first = new TestProcessor();
+        var second = new TestProcessor();
+        var calls = 0;
+        Func<TestNode, bool> predicate = root =>
+        {
+            calls++;
+            root.Should().BeTheSameInstanceAs(N1);
+            first.Processed.Should().NotBeEmpty();
+            second.Processed.Should().BeEmpty();
+            return shouldContinue;
+        };
+
+        var pipeline = Pipeline<TestNode>.Build(builder =>
+        {
+            if (parallel)
+            {
+                builder.AddParallelStage(stage => stage.Add(first).WithShouldContinue(predicate));
+            }
+            else
+            {
+                builder.AddStage(stage => stage.Add(first).WithShouldContinue(predicate));
+            }
+            builder.AddStage(second);
+        });
+
+        pipeline.Stages[0].ShouldContinue.Should().BeTheSameInstanceAs(predicate);
+        pipeline.Run(N1).Success.Should().Equal(shouldContinue);
+        calls.Should().Equal(1);
+        second.Processed.Any().Should().Equal(shouldContinue);
+    }
+
+    [Test]
     public void Run_AllStages([Values(true, false)] bool lastStageShouldContinue)
     {
         var processor1 = new TestProcessor();

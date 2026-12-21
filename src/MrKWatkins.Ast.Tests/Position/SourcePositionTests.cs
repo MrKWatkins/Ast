@@ -5,6 +5,13 @@ namespace MrKWatkins.Ast.Tests.Position;
 public sealed class SourcePositionTests : EqualityTestFixture
 {
     [Test]
+    public void CreateZeroWidthPrefix()
+    {
+        var position = SourcePosition.None;
+        position.CreateZeroWidthPrefix().Should().Equal(position);
+    }
+
+    [Test]
     public void Combine_DifferentTypes()
     {
         var positionX = new TestPosition();
@@ -45,20 +52,20 @@ public sealed class SourcePositionTests : EqualityTestFixture
 
     private sealed class TestPosition : SourcePosition<TestPosition>
     {
-        protected override TestPosition Combine(TestPosition other) => Combined;
+        public override TestPosition Combine(TestPosition other) => Combined;
 
         public TestPosition Combined { get; init; } = null!;
 
-        public override SourcePosition CreateZeroWidthPrefix() => throw new NotSupportedException();
+        public override TestPosition CreateZeroWidthPrefix() => throw new NotSupportedException();
 
         public override bool Equals(SourcePosition? other) => ReferenceEquals(this, other);
     }
 
     private sealed class OtherPosition : SourcePosition<OtherPosition>
     {
-        protected override OtherPosition Combine(OtherPosition other) => throw new NotSupportedException();
+        public override OtherPosition Combine(OtherPosition other) => throw new NotSupportedException();
 
-        public override SourcePosition CreateZeroWidthPrefix() => throw new NotSupportedException();
+        public override OtherPosition CreateZeroWidthPrefix() => throw new NotSupportedException();
 
         public override bool Equals(SourcePosition? other) => ReferenceEquals(this, other);
 

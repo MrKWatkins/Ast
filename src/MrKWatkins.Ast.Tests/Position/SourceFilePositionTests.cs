@@ -137,6 +137,6 @@ public sealed class SourceFilePositionTests
 
         public TestPosition Combined { get; init; } = null!;
 
-        public override SourcePosition CreateZeroWidthPrefix() => throw new NotSupportedException();
+        public override TestPosition CreateZeroWidthPrefix() => throw new NotSupportedException();
     }
 }

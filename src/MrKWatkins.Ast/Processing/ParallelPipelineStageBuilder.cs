@@ -60,7 +60,7 @@ public sealed class ParallelPipelineStageBuilder<TBaseNode> : PipelineStageBuild
     // ReSharper disable once ParameterHidesMember
     public ParallelPipelineStageBuilder<TBaseNode> WithStrategy(ParallelStrategy strategy)
     {
-        if (!Enum.IsDefined(strategy))
+        if (!Enum.IsDefined(typeof(ParallelStrategy), strategy))
         {
             throw new ArgumentOutOfRangeException(nameof(strategy), strategy, "Value is not a valid strategy.");
         }
@@ -132,7 +132,7 @@ public sealed class ParallelPipelineStageBuilder<TContext, TBaseNode> : Pipeline
     // ReSharper disable once ParameterHidesMember
     public ParallelPipelineStageBuilder<TContext, TBaseNode> WithStrategy(ParallelStrategy strategy)
     {
-        if (!Enum.IsDefined(strategy))
+        if (!Enum.IsDefined(typeof(ParallelStrategy), strategy))
         {
             throw new ArgumentOutOfRangeException(nameof(strategy), strategy, "Value is not a valid strategy.");
         }

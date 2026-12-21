@@ -1,11 +1,9 @@
-using System.Numerics;
-
 namespace MrKWatkins.Ast.Position;
 
 /// <summary>
 /// A file of source code.
 /// </summary>
-public abstract class SourceFile : IEquatable<SourceFile>, IEqualityOperators<SourceFile, SourceFile, bool>
+public abstract class SourceFile : IEquatable<SourceFile>
 {
     /// <summary>
     /// Initialises a new instance of the <see cref="SourceFile" /> class.
@@ -17,13 +15,12 @@ public abstract class SourceFile : IEquatable<SourceFile>, IEqualityOperators<So
     /// </exception>
     protected SourceFile(string name, int length)
     {
-        ArgumentNullException.ThrowIfNull(name);
         if (length < 0)
         {
             throw new ArgumentOutOfRangeException(nameof(length), length, "Value must be greater than 0.");
         }
 
-        Name = name;
+        Name = name ?? throw new ArgumentNullException(nameof(name));
         Length = length;
     }
 
@@ -67,7 +64,7 @@ public abstract class SourceFile : IEquatable<SourceFile>, IEqualityOperators<So
     public sealed override bool Equals(object? obj) => Equals(obj as SourceFile);
 
     /// <inheritdoc />
-    public override int GetHashCode() => Name.GetHashCode(StringComparison.Ordinal);
+    public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Name);
 
     /// <summary>
     /// Determines whether two specified <see cref="SourceFile"/>s have the same value.

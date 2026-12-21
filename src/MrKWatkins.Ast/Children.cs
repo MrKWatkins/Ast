@@ -375,14 +375,7 @@ public sealed partial class Children<TNode> : IList<TNode>, IReadOnlyList<TNode>
     [Pure]
     public TNode[] Slice(int index, int count)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfNegative(count);
-
-        if (nodes.Length - index < count)
-        {
-            throw new ArgumentException($"{nameof(index)} and {nameof(count)} were out of bounds for the array or {nameof(count)} is greater than the number of children from {nameof(index)} to the end of the collection.");
-        }
-
+        ValidateSlice(index, count);
         var result = new TNode[count];
         Array.Copy(nodes, index, result, 0, count);
         return result;
@@ -399,29 +392,24 @@ public sealed partial class Children<TNode> : IList<TNode>, IReadOnlyList<TNode>
     [Pure]
     public IEnumerable<TNode> EnumerateSlice(int index, int count)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfNegative(count);
-
-        if (nodes.Length - index < count)
-        {
-            throw new ArgumentException($"{nameof(index)} and {nameof(count)} were out of bounds for the array or {nameof(count)} is greater than the number of children from {nameof(index)} to the end of the collection.");
-        }
-
+        ValidateSlice(index, count);
         return this.Skip(index).Take(count);
     }
 
-    /// <summary>
-    /// Returns a lazy enumeration of a range of nodes in the source <see cref="Children{TNode}" />.
-    /// </summary>
-    /// <param name="range">The <see cref="Range"/>.</param>
-    /// <returns>A lazy enumeration of a range of nodes in the source <see cref="Children{TNode}" />.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">If <paramref name="range"/> do not denote a valid range of nodes in the <see cref="Children{TNode}" />.</exception>
-    [Pure]
-    public IEnumerable<TNode> EnumerateSlice(Range range)
+    private void ValidateSlice(int index, int count)
     {
-        var start = range.Start.GetOffset(nodes.Length);
-        var end = range.End.GetOffset(nodes.Length);
-        return EnumerateSlice(start, end - start);
+        if (index < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(index), index, "Index cannot be negative.");
+        }
+        if (count < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(count), count, "Count cannot be negative.");
+        }
+        if (nodes.Length - index < count)
+        {
+            throw new ArgumentException("The slice extends beyond the child nodes.");
+        }
     }
 
     /// <summary>
@@ -434,16 +422,6 @@ public sealed partial class Children<TNode> : IList<TNode>, IReadOnlyList<TNode>
     /// <exception cref="ArgumentOutOfRangeException">If <paramref name="index"/> or <paramref name="count"/> do not denote a valid range of nodes in the <see cref="Children{TNode}" />.</exception>
     [Pure]
     public ReadOnlySpan<TNode> UnsafeSlice(int index, int count) => nodes.AsSpan().Slice(index, count);
-
-    /// <summary>
-    /// Returns a <see cref="ReadOnlySpan{T}"/> of a range of nodes in the source <see cref="Children{TNode}" />.
-    /// Nodes should not be added or removed from the <see cref="Children{TNode}" /> while the <see cref="ReadOnlySpan{T}"/> is in use.
-    /// </summary>
-    /// <param name="range">The <see cref="Range"/>.</param>
-    /// <returns>A <see cref="ReadOnlySpan{T}"/> of a range of nodes in the source <see cref="Children{TNode}" />.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">If <paramref name="range"/> do not denote a valid range of nodes in the <see cref="Children{TNode}" />.</exception>
-    [Pure]
-    public ReadOnlySpan<TNode> UnsafeSlice(Range range) => nodes.AsSpan()[range];
 
     /// <summary>
     /// Replaces a node in the collection with another node. The replacement will be removed from its parent and the node being replaced will have its parent removed.
@@ -516,7 +494,7 @@ public sealed partial class Children<TNode> : IList<TNode>, IReadOnlyList<TNode>
     [Pure]
     public TChild? FirstOfTypeOrDefault<TChild>(TChild? @default = null)
         where TChild : TNode =>
-        OfType<TChild>().FirstOrDefault(@default);
+        OfType<TChild>().FirstOrDefault() ?? @default;
 
     /// <summary>
     /// Returns the first node in the collection of the specified type or throws otherwise.
@@ -666,7 +644,7 @@ public sealed partial class Children<TNode> : IList<TNode>, IReadOnlyList<TNode>
     public TNode UnsafeFirst
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get => MemoryMarshal.GetArrayDataReference(nodes);
+        get => MemoryMarshal.GetReference(nodes.AsSpan());
     }
 
     /// <summary>
@@ -724,5 +702,5 @@ public sealed partial class Children<TNode> : IList<TNode>, IReadOnlyList<TNode>
     /// <returns>The node at <paramref name="index"/>.</returns>
     [Pure]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public TNode UnsafeGet(int index) => Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(nodes), index);
+    public TNode UnsafeGet(int index) => Unsafe.Add(ref MemoryMarshal.GetReference(nodes.AsSpan()), index);
 }

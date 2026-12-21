@@ -100,6 +100,8 @@ var copy = expression.Copy();
 
 ## Install
 
+The library targets .NET Standard 2.0. The tests and examples run on .NET 11.
+
 ```
 dotnet add package MrKWatkins.Ast
 ```

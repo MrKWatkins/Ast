@@ -6,6 +6,6 @@ internal static class TypeExtensions
     [Pure]
     internal static string SimpleName(this Type type) =>
         type.IsGenericType
-            ? $"{type.Name[..^2]}<{string.Join(", ", type.GetGenericArguments().Select(SimpleName))}>"
+            ? $"{type.Name.Substring(0, type.Name.Length - 2)}<{string.Join(", ", type.GetGenericArguments().Select(SimpleName))}>"
             : type.Name;
 }

@@ -82,7 +82,7 @@ public sealed class TokenReader<TKind>
             return tokens[0];
         }
 
-        return index < tokens.Length ? tokens[index] : tokens[^1];
+        return index < tokens.Length ? tokens[index] : tokens[tokens.Length - 1];
     }
 
     /// <summary>

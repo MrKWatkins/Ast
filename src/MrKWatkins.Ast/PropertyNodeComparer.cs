@@ -49,5 +49,5 @@ public sealed class PropertyNodeComparer<TNode> : IEqualityComparer<TNode>
     /// <param name="obj">The node.</param>
     /// <returns>A hash code for the node.</returns>
     [Pure]
-    public int GetHashCode(TNode obj) => HashCode.Combine(obj.GetType(), obj.PropertiesOrNull?.Count ?? 0);
+    public int GetHashCode(TNode obj) => (obj.GetType(), obj.PropertiesOrNull?.Count ?? 0).GetHashCode();
 }

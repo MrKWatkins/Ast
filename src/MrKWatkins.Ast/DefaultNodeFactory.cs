@@ -15,13 +15,21 @@ public sealed class DefaultNodeFactory<TNode> : INodeFactory<TNode>
     /// <summary>
     /// Singleton instance of <see cref="DefaultNodeFactory{TNode}" />.
     /// </summary>
-    public static readonly INodeFactory<TNode> Instance = new DefaultNodeFactory<TNode>();
+    public static readonly DefaultNodeFactory<TNode> Instance = new();
 
     private readonly ConcurrentDictionary<Type, Func<TNode>> constructorsByNodeType = new();
 
     private DefaultNodeFactory()
     {
     }
+
+    /// <summary>
+    /// Creates a node of the specified type.
+    /// </summary>
+    [Pure]
+    public T Create<T>()
+        where T : TNode =>
+        (T) Create(typeof(T));
 
     /// <summary>
     /// Creates a node of the specified type. The node must inherit from <typeparamref name="TNode" />.
@@ -39,7 +47,7 @@ public sealed class DefaultNodeFactory<TNode> : INodeFactory<TNode>
     [Pure]
     private static Func<TNode> BuildConstructor(Type nodeType)
     {
-        if (!nodeType.IsAssignableTo(typeof(TNode)))
+        if (!typeof(TNode).IsAssignableFrom(nodeType))
         {
             throw new ArgumentException($"{nodeType.SimpleName()} is not a {typeof(TNode).SimpleName()}.", nameof(nodeType));
         }

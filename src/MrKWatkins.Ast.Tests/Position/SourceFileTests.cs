@@ -5,6 +5,11 @@ namespace MrKWatkins.Ast.Tests.Position;
 public sealed class SourceFileTests : EqualityTestFixture
 {
     [Test]
+    public void Constructor_ThrowsIfNameNull() =>
+        AssertThat.Invoking(() => new TestSourceFile(null!, 0))
+            .Should().Throw<ArgumentNullException>().That.Should().HaveParamName("name");
+
+    [Test]
     public void Constructor_ThrowsIfLengthNegative() =>
         AssertThat.Invoking(() => new TestSourceFile("Test Name", -1))
             .Should().Throw<ArgumentOutOfRangeException>()

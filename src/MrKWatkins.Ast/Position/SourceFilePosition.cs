@@ -74,7 +74,7 @@ public abstract class SourceFilePosition<TSelf, TFile> : SourcePosition<TSelf>
     public int EndIndex => StartIndex + Length;
 
     /// <inheritdoc />
-    protected sealed override TSelf Combine(TSelf other) =>
+    public sealed override TSelf Combine(TSelf other) =>
         File == other.File
             ? CreateCombination(other)
             : throw new ArgumentException("Value is for a different file.", nameof(other));
@@ -146,5 +146,5 @@ public abstract class SourceFilePosition<TSelf, TFile> : SourcePosition<TSelf>
     }
 
     /// <inheritdoc />
-    public sealed override int GetHashCode() => HashCode.Combine(File, StartIndex, Length);
+    public sealed override int GetHashCode() => (File, StartIndex, Length).GetHashCode();
 }

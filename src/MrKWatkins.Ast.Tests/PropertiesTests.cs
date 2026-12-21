@@ -1,10 +1,35 @@
 using System.Collections;
+using System.Reflection;
 using System.Text;
 
 namespace MrKWatkins.Ast.Tests;
 
 public sealed class PropertiesTests : EqualityTestFixture
 {
+    [Test]
+    public void TryGet_Nullability()
+    {
+        var value = typeof(Properties).GetMethod(nameof(Properties.TryGet))!.GetParameters()[1];
+        var attribute = GetNullabilityAttribute(value, "MaybeNullWhenAttribute");
+        attribute.GetType().GetProperty("ReturnValue")!.GetValue(attribute).Should().Equal(false);
+    }
+
+    [Test]
+    public void GetOrDefault_Nullability()
+    {
+        var method = typeof(Properties).GetMethod(nameof(Properties.GetOrDefault))!;
+        var attribute = GetNullabilityAttribute(method.ReturnParameter, "NotNullIfNotNullAttribute");
+        attribute.GetType().GetProperty("ParameterName")!.GetValue(attribute).Should().Equal(method.GetParameters()[1].Name);
+    }
+
+    [Pure]
+    private static Attribute GetNullabilityAttribute(ParameterInfo parameter, string name)
+    {
+        var type = typeof(Properties).Assembly.GetType($"System.Diagnostics.CodeAnalysis.{name}", true)!;
+        type.IsNotPublic.Should().BeTrue();
+        return parameter.GetCustomAttribute(type)!;
+    }
+
     [Test]
     public void GetOrThrow()
     {

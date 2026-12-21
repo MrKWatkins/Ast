@@ -588,31 +588,6 @@ public sealed partial class ChildrenTests
         new ANode(new BNode(), new BNode()).Children.Invoking(c => _ = c.EnumerateSlice(0, 5)).Should().Throw<ArgumentException>();
 
     [Test]
-    public void EnumerateSlice_Range()
-    {
-        var child1 = new BNode();
-        var child2 = new BNode();
-        var child3 = new BNode();
-
-        var parent = new ANode(child1, child2, child3);
-        var slice = parent.Children.EnumerateSlice(..1);
-        slice.Should().SequenceEqual(child1);
-
-        slice = parent.Children.EnumerateSlice(1..2);
-        slice.Should().SequenceEqual(child2);
-
-        slice = parent.Children.EnumerateSlice(..);
-        slice.Should().SequenceEqual(child1, child2, child3);
-
-        slice = parent.Children.EnumerateSlice(1..1);
-        slice.Should().SequenceEqual(Array.Empty<TestNode>());
-    }
-
-    [Test]
-    public void EnumerateSlice_Range_ThrowsIfIndexAndCountAreOutOfRange() =>
-        new ANode(new BNode(), new BNode()).Children.Invoking(c => _ = c.EnumerateSlice(..5)).Should().Throw<ArgumentException>();
-
-    [Test]
     public void UnsafeSlice()
     {
         var child1 = new BNode();
@@ -645,31 +620,6 @@ public sealed partial class ChildrenTests
     [Test]
     public void UnsafeSlice_ThrowsIfIndexAndCountAreOutOfRange() =>
         new ANode(new BNode(), new BNode()).Children.Invoking(c => _ = c.UnsafeSlice(0, 5)).Should().Throw<ArgumentOutOfRangeException>();
-
-    [Test]
-    public void UnsafeSlice_Range()
-    {
-        var child1 = new BNode();
-        var child2 = new BNode();
-        var child3 = new BNode();
-
-        var parent = new ANode(child1, child2, child3);
-        var slice = parent.Children.UnsafeSlice(..1);
-        slice.Should().SequenceEqual(child1);
-
-        slice = parent.Children.UnsafeSlice(1..2);
-        slice.Should().SequenceEqual(child2);
-
-        slice = parent.Children.UnsafeSlice(..3);
-        slice.Should().SequenceEqual(child1, child2, child3);
-
-        slice = parent.Children.UnsafeSlice(1..1);
-        slice.Should().BeEmpty();
-    }
-
-    [Test]
-    public void UnsafeSlice_Range_ThrowsIfIndexAndCountAreOutOfRange() =>
-        new ANode(new BNode(), new BNode()).Children.Invoking(c => _ = c.UnsafeSlice(..5)).Should().Throw<ArgumentOutOfRangeException>();
 
     [Test]
     public void Replace_HasParent()

@@ -527,9 +527,9 @@ public sealed class Properties : IEnumerable<KeyValuePair<string, object>>, IEqu
             return true;
         }
 
-        foreach (var (key, xProperty) in xProperties!)
+        foreach (var pair in xProperties!)
         {
-            if (!yProperties!.TryGetValue(key, out var yProperty) || !Equal(xProperty, yProperty))
+            if (!yProperties!.TryGetValue(pair.Key, out var yProperty) || !Equal(pair.Value, yProperty))
             {
                 return false;
             }
@@ -573,9 +573,10 @@ public sealed class Properties : IEnumerable<KeyValuePair<string, object>>, IEqu
     internal Properties Copy()
     {
         var newProperties = new Dictionary<string, Property>(properties.Count, StringComparer.Ordinal);
-        foreach (var (key, property) in properties)
+        foreach (var pair in properties)
         {
-            newProperties[key] = property.Multiple
+            var property = pair.Value;
+            newProperties[pair.Key] = property.Multiple
                 ? new Property(true, property.Type, ListCopiers.GetOrAdd(property.Type, BuildListCopier)(property.Value))
                 : property;
         }
@@ -632,9 +633,9 @@ public sealed class Properties : IEnumerable<KeyValuePair<string, object>>, IEqu
     [Pure]
     private IEnumerable<KeyValuePair<string, object>> Enumerate()
     {
-        foreach (var (name, property) in properties)
+        foreach (var pair in properties)
         {
-            yield return new KeyValuePair<string, object>(name, property.Value);
+            yield return new KeyValuePair<string, object>(pair.Key, pair.Value.Value);
         }
     }
 

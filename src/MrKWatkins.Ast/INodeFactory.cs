@@ -15,15 +15,4 @@ public interface INodeFactory<TNode>
     /// <exception cref="ArgumentException"><paramref name="nodeType"/> is not a <typeparamref name="TNode"/>.</exception>
     [Pure]
     TNode Create(Type nodeType);
-
-    /// <summary>
-    /// Creates a node of the specified type.
-    /// </summary>
-    /// <typeparam name="T">The type of node to create.</typeparam>
-    /// <returns>The new node.</returns>
-    [Pure]
-    T Create<T>()
-        where T : TNode
-        =>
-        (T) Create(typeof(T));
 }

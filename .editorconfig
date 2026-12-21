@@ -96,3 +96,7 @@ ij_yaml_spaces_within_brackets = true
 
 [*.{cs,vb}]
 csharp_space_after_cast = true
+
+# Compiler attributes must use their framework namespaces.
+[src/MrKWatkins.Ast/Compatibility/*.cs]
+dotnet_diagnostic.IDE0130.severity = none

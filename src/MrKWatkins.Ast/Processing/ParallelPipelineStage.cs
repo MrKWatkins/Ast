@@ -77,7 +77,7 @@ public sealed class ParallelPipelineStage<TContext, TBaseNode> : PipelineStage<T
             throw new ArgumentOutOfRangeException(nameof(maxDegreeOfParallelism), maxDegreeOfParallelism, "Value must be greater than 0.");
         }
 
-        if (!Enum.IsDefined(strategy))
+        if (!Enum.IsDefined(typeof(ParallelStrategy), strategy))
         {
             throw new ArgumentOutOfRangeException(nameof(strategy), strategy, "Value is not a valid strategy.");
         }
@@ -145,7 +145,7 @@ public sealed class ParallelPipelineStage<TContext, TBaseNode> : PipelineStage<T
             var pipelineException = (exception as AggregateException)?.InnerExceptions.OfType<PipelineException>().FirstOrDefault();
             if (pipelineException != null)
             {
-                ExceptionDispatchInfo.Throw(pipelineException);
+                ExceptionDispatchInfo.Capture(pipelineException).Throw();
             }
 
             throw new PipelineException("Exception occurred traversing the tree.", Name, exception);

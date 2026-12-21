@@ -1,11 +1,9 @@
-using System.Numerics;
-
 namespace MrKWatkins.Ast.Position;
 
 /// <summary>
 /// A position in source code.
 /// </summary>
-public abstract class SourcePosition : IEquatable<SourcePosition>, IEqualityOperators<SourcePosition, SourcePosition, bool>
+public abstract class SourcePosition : IEquatable<SourcePosition>
 {
     /// <summary>
     /// Represents no source position, for example, the parent node was generated programmatically.
@@ -34,7 +32,13 @@ public abstract class SourcePosition : IEquatable<SourcePosition>, IEqualityOper
     /// </summary>
     /// <returns>A zero width <see cref="SourcePosition" />.</returns>
     [Pure]
-    public abstract SourcePosition CreateZeroWidthPrefix();
+    public SourcePosition CreateZeroWidthPrefix() => CreateZeroWidthPrefixCore();
+
+    /// <summary>
+    /// Creates a zero-width prefix of this position.
+    /// </summary>
+    [Pure]
+    protected abstract SourcePosition CreateZeroWidthPrefixCore();
 
     /// <inheritdoc />
     public abstract bool Equals(SourcePosition? other);
@@ -73,7 +77,7 @@ public abstract class SourcePosition<TSelf> : SourcePosition
     where TSelf : SourcePosition<TSelf>
 {
     /// <inheritdoc />
-    public sealed override TSelf Combine(SourcePosition other) =>
+    public sealed override SourcePosition Combine(SourcePosition other) =>
         other is TSelf typedOther
             ? Combine(typedOther)
             : throw new ArgumentException($"Value is not of type {typeof(TSelf).SimpleName()}.", nameof(other));
@@ -84,5 +88,12 @@ public abstract class SourcePosition<TSelf> : SourcePosition
     /// </summary>
     /// <returns>The combined position.</returns>
     [Pure]
-    protected abstract TSelf Combine(TSelf other);
+    public abstract TSelf Combine(TSelf other);
+
+    /// <inheritdoc />
+    protected sealed override SourcePosition CreateZeroWidthPrefixCore() => CreateZeroWidthPrefix();
+
+    /// <inheritdoc />
+    [Pure]
+    public new abstract TSelf CreateZeroWidthPrefix();
 }
